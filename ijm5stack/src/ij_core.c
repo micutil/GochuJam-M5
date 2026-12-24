@@ -37,12 +37,22 @@ const uint16_t* ij_get_vram_w(void) {
   return g_vram_w;
 }
 
+static int g_gj_font_mode = 0;
+
 void ij_set_ime_mode(int mode) {
   gj_ime_set_mode((uint8_t)mode);
 }
 
 int ij_get_ime_mode(void) {
   return (int)gj_ime_get_mode();
+}
+
+void ij_set_font_mode(int mode) {
+  g_gj_font_mode = (mode != 0) ? 1 : 0;
+}
+
+int ij_get_font_mode(void) {
+  return g_gj_font_mode;
 }
 
 int ij_get_cursor_x(void) {

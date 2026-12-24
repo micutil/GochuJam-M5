@@ -306,6 +306,7 @@ static int g_prev_inv = -1;
 static int g_prev_disp_mode = -1;
 static int g_prev_disp_rot = -1;
 static int g_prev_ime_mode = -1;
+static int g_prev_font_mode = -1;
 static int g_view_x = 0;
 static int g_view_y = 0;
 static int g_disp_dx = 0;
@@ -514,6 +515,7 @@ extern "C" {
   int ij_get_disp_mode(void);
   int ij_get_disp_rot(void);
   int ij_get_ime_mode(void);
+  int ij_get_font_mode(void);
   const uint8_t* ij_get_font_rom(void);
   const uint8_t* ij_get_pcg_ram(void);
   int ij_get_pcg_start(void);
@@ -935,6 +937,7 @@ void loop() {
     int disp_mode = ij_get_disp_mode();
     int disp_rot = ij_get_disp_rot();
     int ime_mode = ij_get_ime_mode();
+    int font_mode = ij_get_font_mode();
     int cx = ij_get_cursor_x();
     int cy = ij_get_cursor_y();
     bool blink = ij_get_cursor_flg() && ((millis() / 400) % 2 == 0);
@@ -955,7 +958,7 @@ void loop() {
         cx != g_prev_cx || cy != g_prev_cy || blink != g_prev_blink ||
         sw != g_prev_sw || sh != g_prev_sh || inv != g_prev_inv ||
         disp_mode != g_prev_disp_mode || disp_rot != g_prev_disp_rot ||
-        ime_mode != g_prev_ime_mode || led_rgb != g_prev_led) {
+        ime_mode != g_prev_ime_mode || font_mode != g_prev_font_mode || led_rgb != g_prev_led) {
       ij_gj_ui_t ui_cfg;
       ij_gj_get_ui(&ui_cfg);
       uint32_t fg_rgb = 0xFFFFFF, bg_rgb = 0x000000;
@@ -1023,12 +1026,13 @@ void loop() {
       g_disp_dh = layout.dst_h;
       g_disp_scale = layout.scale;
 
-      if (size_changed || gj_toggled || ui_changed || rot_changed || inv != g_prev_inv || disp_mode != g_prev_disp_mode || ime_mode != g_prev_ime_mode) {
+      if (size_changed || gj_toggled || ui_changed || rot_changed || inv != g_prev_inv || disp_mode != g_prev_disp_mode || ime_mode != g_prev_ime_mode || font_mode != g_prev_font_mode) {
         draw_outer_ui(w, h, layout.dst_x, layout.dst_y, layout.dst_w, layout.dst_h, inv, ui_cfg);
       }
       g_prev_inv = inv;
       g_prev_disp_mode = disp_mode;
       g_prev_ime_mode = ime_mode;
+      g_prev_font_mode = font_mode;
 
       if (gj_active) {
         uint16_t pal565[16];
@@ -1149,7 +1153,7 @@ void loop() {
           uint16_t c = is_cur ? bg : fg;
           if (gj_hf_is_hangul_code(wch)) {
             uint16_t rows16[16];
-            gj_hf_render_16x16(wch, rows16);
+            gj_hf_render_16x16_ex(wch, rows16, font_mode);
             for (int row = 0; row < 16; row++) {
               uint16_t bits = rows16[row];
               if (!bits) continue;

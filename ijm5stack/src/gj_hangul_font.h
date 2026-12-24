@@ -349,4 +349,18 @@ static void gj_hf_render_16x16(uint16_t code, uint16_t rows[16]) {
   }
 }
 
+static inline void gj_hf_render_16x16_ex(uint16_t code, uint16_t rows16[16], int use_8x8) {
+  gj_hf_render_16x16(code, rows16);
+  if (!use_8x8) return;
+  for (int r = 0; r < 8; r++) {
+    uint16_t src = rows16[r * 2] | rows16[r * 2 + 1];
+    uint16_t w = 0;
+    for (int c = 0; c < 8; c++) {
+      if (src & (0xC000u >> (c * 2))) w |= (uint16_t)(0xC000u >> (c * 2));
+    }
+    rows16[r * 2] = w;
+    rows16[r * 2 + 1] = w;
+  }
+}
+
 #endif // __GJ_HANGUL_FONT_H__

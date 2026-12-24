@@ -1946,6 +1946,19 @@ static void mj_handle_command(const String& cmd_raw) {
         }
       }
     }
+  } else if (argU == "FONT" || argU.startsWith("FONT ")) {
+    int sp = arg.indexOf(' ');
+    if (sp < 0) {
+      int f = ij_get_font_mode();
+      mj_reply_comment(String("FONT ") + (f ? "1 (8x8)" : "0 (16x16)"));
+    } else {
+      String v = arg.substring(sp + 1);
+      v.trim();
+      v.toUpperCase();
+      int f = (v == "8" || v == "8X8" || v.toInt() == 1) ? 1 : 0;
+      ij_set_font_mode(f);
+      mj_reply_comment(String("FONT ") + (f ? "1 (8x8)" : "0 (16x16)"));
+    }
   } else if (argU == "IME" || argU.startsWith("IME ") || argU == "KO" || argU.startsWith("KO ") ||
              argU == "IM0" || argU == "IM1" || argU == "IM2" || argU == "IM3" || argU == "IM4") {
     const char* names[5] = {"0 (ASCII)", "1 (로마자)", "2 (2벌식-IJ)", "3 (2벌식)", "4 (로마자-SHIFT)"};
