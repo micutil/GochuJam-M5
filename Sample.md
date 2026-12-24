@@ -8,10 +8,10 @@ GochuJam M5 用のサンプルプログラム一覧と、実機へのダウン�
 
 ## 1. サンプル一覧（`samples/`）
 
-| ファイル | 内容 | 実行後の操作 |
-| :--- | :--- | :--- |
-| [ko_quiz.bas](samples/ko_quiz.bas) | カタカナ出題・ハングル 4択クイズ（全5問） | `1`〜`4` キーで回答 |
-| [ko_phrase.bas](samples/ko_phrase.bas) | 韓国語フレーズ帳（挨拶・カフェ・買い物）＆おみくじ | `1`〜`4` キーで選択、`0` で終了 |
+| ファイル | 内容 | kidspod.club 番号 | 実行後の操作 |
+| :--- | :--- | :--- | :--- |
+| [ko_quiz.bas](samples/ko_quiz.bas) | カタカナ出題・ハングル 4択クイズ（全5問） | `2258` | `1`〜`4` キーで回答 |
+| [ko_phrase.bas](samples/ko_phrase.bas) | 韓国語フレーズ帳（挨拶・カフェ・買い物）＆おみくじ | `2259` | `1`〜`4` キーで選択、`0` で終了 |
 
 ---
 
@@ -22,9 +22,20 @@ Wi-Fi 接続後、kidspod.club のプログラム番号を指定して読み込�
 
 ```basic
 ?"MJ CON <SSID> <PASSWORD>"
-?"MJ GKP <番号>"
-RUN
 ```
+
+- **韓国語 4択クイズ（Slot 0 に保存して実行）**
+  ```basic
+  ?"MJ GKP 2258"
+  SAVE 0
+  RUN
+  ```
+- **韓国語フレーズ帳＆おみくじ（Slot 1 に保存して実行）**
+  ```basic
+  ?"MJ GKP 2259"
+  SAVE 1
+  RUN
+  ```
 ※ 自分のプログラムを kidspod.club に登録する場合は `?"MJ PKP <番号>"` を使用します。
 
 ### B. Web URL（GitHub など）から直接ダウンロードする（`MJ GETS`）

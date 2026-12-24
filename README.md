@@ -16,8 +16,8 @@
   - `?"MJ IM4"` (`ROMS`): Romaja with Shift (Lowercase = tense consonants `ㄲ/ㄸ/ㅃ/ㅆ/ㅉ`)
   - `Tab` / `Ctrl+K` (`0x0B`): Quick toggle between ASCII and your preferred Hangul IME mode.
 - **Samples (`samples/`)**:
-  - `samples/ko_quiz.bas`: Katakana-to-Hangul 4-choice quiz
-  - `samples/ko_phrase.bas`: Korean phrasebook & omikuji
+  - `samples/ko_quiz.bas`: Katakana-to-Hangul 4-choice quiz (`?"MJ GKP 2258"` on kidspod.club)
+  - `samples/ko_phrase.bas`: Korean phrasebook & omikuji (`?"MJ GKP 2259"` on kidspod.club)
 - **IchigoJam BASIC + MicJack + CardKB + Touch UI**:
   - Full IchigoJam BASIC compatibility (`PRINT`, `LIST`, `SAVE`/`LOAD`, `OUT`/`IN`/`ANA`/`PWM`/`LED`/`BEEP`/`PLAY`/`I2C`)
   - CardKB (I2C), Web Keyboard (`MJ APC` / `MJ SVR`), Touch Pads (`GJ PAD`), External SPI LCD (`MJ EXTLCD`), microSD (`MJ SDLOAD` / `MJ SDSAVE`), kidspod.club (`MJ GKP` / `MJ PKP`).
