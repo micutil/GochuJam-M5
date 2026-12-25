@@ -21,3 +21,28 @@
 - **IchigoJam BASIC + MicJack + CardKB + 터치 UI**:
   - IchigoJam BASIC 호환 명령어(`PRINT`, `LIST`, `SAVE`/`LOAD`, `OUT`/`IN`/`ANA`/`PWM`/`LED`/`BEEP`/`PLAY`/`I2C` 등) 전체 지원
   - CardKB (I2C), 웹 키보드(`MJ APC` / `MJ SVR`), 터치 패드(`GJ PAD`), 외장 SPI LCD(`MJ EXTLCD`), microSD(`MJ SDLOAD` / `MJ SDSAVE`), kidspod.club(`MJ GKP` / `MJ PKP`) 지원.
+
+
+## 웹 인스톨러 (Web Installer)
+Chrome / Edge 브라우저에서 Web Serial을 통해 펌웨어를 바로 설치할 수 있습니다:
+- **GochuJam M5 Web Installer**: https://micutil.github.io/GochuJam-M5/
+  *(GitHub 저장소의 `Settings > Pages`에서 `Branch: main` / `Folder: /docs`로 설정하면 공개됩니다)*
+
+## 빌드 방법 (`arduino-cli`)
+`arduino-cli`, `m5stack:esp32` 보드 패키지 및 `M5Unified` / `M5GFX` / `NimBLE-Arduino` 라이브러리가 필요합니다.
+
+### 1. 단일 보드 빌드 예시 (M5Stack Core2 4K)
+```bash
+cd ijm5stack
+arduino-cli compile \
+  --fqbn m5stack:esp32:core2:PSRAM=disabled,PartitionScheme=huge_app \
+  --output-dir build/m5stack_core2_4k \
+  --build-property "compiler.c.extra_flags=-DC99 -DIJ_BOARD_CORE2 -DIJ_4K_MODE=1 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC && pwd) -I$(cd ../console/src && pwd)" \
+  --build-property "compiler.cpp.extra_flags=-DC99 -DIJ_BOARD_CORE2 -DIJ_4K_MODE=1 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC && pwd) -I$(cd ../console/src && pwd)" \
+  .
+```
+
+### 2. 웹 인스톨러용 통합 바이너리 & 매니페스트 빌드
+```bash
+python3 docs/build_firmware.py m5stack_core2_4k m5stack_cores3_4k m5stack_core_4k m5cardputer_4k m5stickc_plus2_4k generic_esp32_4k_ili9341
+```

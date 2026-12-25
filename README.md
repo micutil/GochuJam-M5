@@ -21,3 +21,28 @@
 - **IchigoJam BASIC + MicJack + CardKB + Touch UI**:
   - Full IchigoJam BASIC compatibility (`PRINT`, `LIST`, `SAVE`/`LOAD`, `OUT`/`IN`/`ANA`/`PWM`/`LED`/`BEEP`/`PLAY`/`I2C`)
   - CardKB (I2C), Web Keyboard (`MJ APC` / `MJ SVR`), Touch Pads (`GJ PAD`), External SPI LCD (`MJ EXTLCD`), microSD (`MJ SDLOAD` / `MJ SDSAVE`), kidspod.club (`MJ GKP` / `MJ PKP`).
+
+
+## Web Installer
+You can flash prebuilt binaries directly from Chrome / Edge via Web Serial:
+- **GochuJam M5 Web Installer**: https://micutil.github.io/GochuJam-M5/
+  *(Enable GitHub Pages from `Settings > Pages > Deploy from branch: main / docs`)*
+
+## How to Build (`arduino-cli`)
+Requires `arduino-cli` with the `m5stack:esp32` board package and `M5Unified` / `M5GFX` / `NimBLE-Arduino` libraries installed.
+
+### 1. Build a single board (Example: M5Stack Core2 4K)
+```bash
+cd ijm5stack
+arduino-cli compile \
+  --fqbn m5stack:esp32:core2:PSRAM=disabled,PartitionScheme=huge_app \
+  --output-dir build/m5stack_core2_4k \
+  --build-property "compiler.c.extra_flags=-DC99 -DIJ_BOARD_CORE2 -DIJ_4K_MODE=1 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC && pwd) -I$(cd ../console/src && pwd)" \
+  --build-property "compiler.cpp.extra_flags=-DC99 -DIJ_BOARD_CORE2 -DIJ_4K_MODE=1 -I$(pwd)/src -I$(cd ../IchigoJam_BASIC && pwd) -I$(cd ../console/src && pwd)" \
+  .
+```
+
+### 2. Build merged binaries & manifests for Web Installer
+```bash
+python3 docs/build_firmware.py m5stack_core2_4k m5stack_cores3_4k m5stack_core_4k m5cardputer_4k m5stickc_plus2_4k generic_esp32_4k_ili9341
+```
