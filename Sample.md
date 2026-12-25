@@ -21,6 +21,7 @@ GochuJam M5 用のサンプルプログラム一覧と、実機へのダウン�
 | :--- | :--- | :--- | :--- |
 | [ko_quiz.bas](samples/ko_quiz.bas) | カタカナ出題・ハングル 4択クイズ（全5問） | `2258` | `1`〜`4` キーで回答 |
 | [ko_phrase.bas](samples/ko_phrase.bas) | 韓国語フレーズ帳（挨拶・カフェ・買い物）＆おみくじ | `2259` | `1`〜`4` キーで選択、`0` で終了 |
+| [ko_memo.bas](samples/ko_memo.bas) | `RUN` 中に `Tab` でハングル/英字を切り替えて入力できるミニメモ帳 | — | `Tab` で KO/EN 切替、`ESC` で終了 |
 
 ---
 
