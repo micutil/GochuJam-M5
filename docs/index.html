@@ -17,7 +17,6 @@
       --accent-glow: rgba(239, 68, 68, 0.22);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --ok: #34d399;
     }
     * { box-sizing: border-box; }
     body {
@@ -30,7 +29,6 @@
     }
     .container { max-width: 820px; margin: 0 auto; }
     header { text-align: center; margin-bottom: 26px; }
-    header h1 { margin: 0 0 8px; font-size: 1.8rem; }
     header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
     .lang-links { margin-top: 10px; font-size: 0.88rem; }
     .lang-links a { color: var(--accent-soft); text-decoration: none; margin: 0 8px; }
@@ -42,17 +40,8 @@
       padding: 22px 24px;
       margin-bottom: 20px;
     }
-    .step-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin: 0 0 12px;
-      color: var(--accent-soft);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-    }
+    .step-title { font-size: 1rem; font-weight: 700; margin: 0 0 12px; color: var(--accent-soft); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     .opt-btn {
       appearance: none;
       background: #0f172a;
@@ -88,12 +77,7 @@
       border: none;
       cursor: pointer;
     }
-    .dl-link {
-      color: var(--muted);
-      font-size: 0.85rem;
-      text-decoration: none;
-      border-bottom: 1px dashed var(--muted);
-    }
+    .dl-link { color: var(--muted); font-size: 0.85rem; text-decoration: none; border-bottom: 1px dashed var(--muted); }
     .dl-link:hover { color: var(--text); border-color: var(--text); }
     .notice {
       margin-top: 12px;
@@ -104,12 +88,7 @@
       border: 1px solid rgba(251, 191, 36, 0.35);
       color: #fde68a;
     }
-    code {
-      background: #0f172a;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 0.88em;
-    }
+    code { background: #0f172a; padding: 2px 6px; border-radius: 5px; font-size: 0.88em; }
     ul { margin: 8px 0 0; padding-left: 20px; color: var(--muted); font-size: 0.9rem; }
   </style>
 </head>
@@ -133,46 +112,52 @@
     <div class="card">
       <div class="step-title">1. Select Target Board / 対象機種を選択</div>
       <div class="grid" id="board-grid">
-        <button class="opt-btn selected" data-id="m5stack_core2_4k" data-desc="M5Stack Core2 (320×240 Touch, 4K Program)">
-          <span class="opt-name">M5Stack Core2 (4K)</span>
-          <span class="opt-desc">ESP32 / 320×240 Touch / 4K</span>
+        <button class="opt-btn selected" data-board="m5stack_core2" data-name="M5Stack Core2" data-desc="ESP32 / 320×240 Touch">
+          <span class="opt-name">M5Stack Core2</span>
+          <span class="opt-desc">ESP32 / 320×240 Touch</span>
         </button>
-        <button class="opt-btn" data-id="m5stack_core2_1k" data-desc="M5Stack Core2 (320×240 Touch, 1K Program)">
-          <span class="opt-name">M5Stack Core2 (1K)</span>
-          <span class="opt-desc">ESP32 / 320×240 Touch / 1K</span>
+        <button class="opt-btn" data-board="m5stack_cores3" data-name="M5Stack CoreS3" data-desc="ESP32-S3 / 320×240 Touch">
+          <span class="opt-name">M5Stack CoreS3</span>
+          <span class="opt-desc">ESP32-S3 / 320×240 Touch</span>
         </button>
-        <button class="opt-btn" data-id="m5stack_cores3_4k" data-desc="M5Stack CoreS3 (320×240 Touch, 4K Program)">
-          <span class="opt-name">M5Stack CoreS3 (4K)</span>
-          <span class="opt-desc">ESP32-S3 / 320×240 Touch / 4K</span>
+        <button class="opt-btn" data-board="m5stack_core" data-name="M5Stack Core" data-desc="ESP32 / 320×240">
+          <span class="opt-name">M5Stack Core</span>
+          <span class="opt-desc">ESP32 / 320×240</span>
         </button>
-        <button class="opt-btn" data-id="m5stack_core_4k" data-desc="M5Stack Core / Basic / Gray / Fire (320×240, 4K)">
-          <span class="opt-name">M5Stack Core (4K)</span>
-          <span class="opt-desc">ESP32 / 320×240 / 4K</span>
+        <button class="opt-btn" data-board="m5cardputer" data-name="M5Cardputer" data-desc="ESP32-S3 / Built-in Keyboard">
+          <span class="opt-name">M5Cardputer</span>
+          <span class="opt-desc">ESP32-S3 / Keyboard</span>
         </button>
-        <button class="opt-btn" data-id="m5cardputer_4k" data-desc="M5Cardputer (240×135, Built-in Keyboard, 4K)">
-          <span class="opt-name">M5Cardputer (4K)</span>
-          <span class="opt-desc">ESP32-S3 / Keyboard / 4K</span>
+        <button class="opt-btn" data-board="m5stickc_plus2" data-name="M5StickC Plus2" data-desc="ESP32 / 135×240">
+          <span class="opt-name">M5StickC Plus2</span>
+          <span class="opt-desc">ESP32 / 135×240</span>
         </button>
-        <button class="opt-btn" data-id="m5stickc_plus2_4k" data-desc="M5StickC Plus2 (135×240, 4K)">
-          <span class="opt-name">M5StickC Plus2 (4K)</span>
-          <span class="opt-desc">ESP32 / 135×240 / 4K</span>
-        </button>
-        <button class="opt-btn" data-id="generic_esp32_4k_ili9341" data-desc="Generic ESP32 + External SPI LCD / CYD (4K)">
-          <span class="opt-name">ESP32 + Ext LCD (4K)</span>
-          <span class="opt-desc">ILI9341 / ST7796 / CYD / 4K</span>
-        </button>
-        <button class="opt-btn" data-id="generic_esp32_1k_ili9341" data-desc="Generic ESP32 + External SPI LCD / CYD (1K)">
-          <span class="opt-name">ESP32 + Ext LCD (1K)</span>
-          <span class="opt-desc">ILI9341 / ST7796 / CYD / 1K</span>
+        <button class="opt-btn" data-board="generic_esp32" data-ext="ili9341" data-name="ESP32 + Ext LCD" data-desc="ILI9341 / ST7796 / CYD">
+          <span class="opt-name">ESP32 + Ext LCD</span>
+          <span class="opt-desc">ILI9341 / ST7796 / CYD</span>
         </button>
       </div>
     </div>
 
     <div class="card">
-      <div class="step-title">2. Flash Firmware / ファームウェア書き込み</div>
+      <div class="step-title">2. Program Size / プログラム領域</div>
+      <div class="grid" id="size-grid">
+        <button class="opt-btn selected" data-size="4k">
+          <span class="opt-name">4K Mode（拡張版・推奨）</span>
+          <span class="opt-desc">プログラム領域 4KB（4096 bytes）</span>
+        </button>
+        <button class="opt-btn" data-size="1k">
+          <span class="opt-name">1K Mode（本家互換）</span>
+          <span class="opt-desc">プログラム領域 1KB（1024 bytes）</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step-title">3. Flash Firmware / ファームウェア書き込み</div>
       <div class="summary-box">
         Selected: <strong id="sel-name">M5Stack Core2 (4K)</strong><br />
-        <span id="sel-desc" style="color: var(--muted);">M5Stack Core2 (320×240 Touch, 4K Program)</span>
+        <span id="sel-desc" style="color: var(--muted);">ESP32 / 320×240 Touch</span>
       </div>
       <div class="install-row">
         <esp-web-install-button id="install-btn" manifest="./manifests/m5stack_core2_4k.json"></esp-web-install-button>
@@ -185,33 +170,57 @@
     </div>
 
     <div class="card">
-      <div class="step-title">3. Quick Start (Hangul IME &amp; Samples)</div>
+      <div class="step-title">4. Quick Start (Hangul IME &amp; Samples)</div>
       <ul>
         <li><code>?"MJ IM1"</code> : Romaja Hangul IME（ローマ字ハングル入力 / 로마자 입력）</li>
         <li><code>?"MJ IM2"</code> : 2-Beolsik IJMonitor mode（大文字でハングル）</li>
         <li><code>?"MJ IM3"</code> : Standard 2-Beolsik（小文字でハングル / 2벌식）</li>
         <li><code>?"MJ IM0"</code> : ASCII mode（<code>Tab</code> or <code>Ctrl+K</code> で切替可）</li>
-        <li><code>?"MJ GKP 2258"</code> : Load Katakana→Hangul Quiz / <code>?"MJ GKP 2259"</code> : Phrasebook</li>
+        <li><code>?"MJ GKP 2258"</code> : Quiz / <code>?"MJ GKP 2259"</code> : Phrasebook / <code>?"MJ GKP 2262"</code> : Hangul Memo</li>
       </ul>
     </div>
   </div>
 
   <script>
-    const buttons = document.querySelectorAll('#board-grid .opt-btn');
+    const boardBtns = document.querySelectorAll('#board-grid .opt-btn');
+    const sizeBtns = document.querySelectorAll('#size-grid .opt-btn');
     const installBtn = document.getElementById('install-btn');
     const selName = document.getElementById('sel-name');
     const selDesc = document.getElementById('sel-desc');
     const dlBin = document.getElementById('dl-bin');
 
-    buttons.forEach(btn => {
+    let curBoard = 'm5stack_core2';
+    let curExt = '';
+    let curName = 'M5Stack Core2';
+    let curDesc = 'ESP32 / 320×240 Touch';
+    let curSize = '4k';
+
+    function updateSelection() {
+      const id = curExt ? `${curBoard}_${curSize}_${curExt}` : `${curBoard}_${curSize}`;
+      selName.textContent = `${curName} (${curSize.toUpperCase()})`;
+      selDesc.textContent = curDesc;
+      installBtn.setAttribute('manifest', `./manifests/${id}.json`);
+      dlBin.setAttribute('href', `./firmware/${id}_merged.bin`);
+    }
+
+    boardBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        buttons.forEach(b => b.classList.remove('selected'));
+        boardBtns.forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
-        const id = btn.dataset.id;
-        selName.textContent = btn.querySelector('.opt-name').textContent;
-        selDesc.textContent = btn.dataset.desc;
-        installBtn.setAttribute('manifest', `./manifests/${id}.json`);
-        dlBin.setAttribute('href', `./firmware/${id}_merged.bin`);
+        curBoard = btn.dataset.board;
+        curExt = btn.dataset.ext || '';
+        curName = btn.dataset.name;
+        curDesc = btn.dataset.desc;
+        updateSelection();
+      });
+    });
+
+    sizeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sizeBtns.forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        curSize = btn.dataset.size;
+        updateSelection();
       });
     });
   </script>
