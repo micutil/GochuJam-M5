@@ -1,4 +1,7 @@
-# GochuJam M5
+<p align="center">
+  <img src="images/gochujam-icon.png" alt="GochuJam M5 Icon" width="88" valign="middle" />
+  <img src="images/gochujam-logo.png" alt="GochuJam M5" height="88" valign="middle" />
+</p>
 
 [English](README.md) | [日本語](README_ja.md) | [한국어](README_ko.md) | [샘플 (Sample.md)](Sample.md)
 

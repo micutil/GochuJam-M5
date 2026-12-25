@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GochuJam M5 — Web Installer</title>
+  <link rel="icon" type="image/png" href="./images/gochujam-icon.png" />
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
   <style>
     :root {
@@ -115,7 +116,11 @@
 <body>
   <div class="container">
     <header>
-      <h1>🌶️ GochuJam M5 — Web Installer</h1>
+      <div style="display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; margin-bottom:10px;">
+        <img src="./images/gochujam-icon.png" alt="GochuJam M5 Icon" style="height:68px; width:auto;" />
+        <img src="./images/gochujam-logo.png" alt="GochuJam M5" style="height:68px; width:auto; max-width:100%;" />
+      </div>
+      <p style="font-weight:700; color:#f8fafc; margin-bottom:4px;">Web Installer</p>
       <p>Hangul-capable IchigoJam BASIC for M5Stack / ESP32 (16×16 Hangul Font &amp; Multi-Mode IME)</p>
       <div class="lang-links">
         <a href="https://github.com/micutil/GochuJam-M5">GitHub</a> ·

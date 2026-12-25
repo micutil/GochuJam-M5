@@ -1,4 +1,9 @@
-# GochuJam M5 Sample Programs
+<p align="center">
+  <img src="images/gochujam-icon.png" alt="GochuJam M5 Icon" width="72" valign="middle" />
+  <img src="images/gochujam-logo.png" alt="GochuJam M5" height="72" valign="middle" />
+</p>
+
+# Sample Programs
 
 [English README](README.md) | [日本語 README](README_ja.md) | [한국어 README](README_ko.md)
 
