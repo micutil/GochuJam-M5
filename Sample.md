@@ -9,6 +9,10 @@
 
 GochuJam M5 用のサンプルプログラム一覧と、実機へのダウンロード・実行方法です。
 
+<p align="center">
+  <img src="images/gochujam-samples.png" alt="GochuJam M5 Sample Screen Preview" width="760" />
+</p>
+
 ---
 
 ## 1. サンプル一覧（`samples/`）

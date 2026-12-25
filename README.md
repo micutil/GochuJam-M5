@@ -21,6 +21,7 @@
 - **Samples (`samples/`)**:
   - `samples/ko_quiz.bas`: Katakana-to-Hangul 4-choice quiz (`?"MJ GKP 2258"` on kidspod.club)
   - `samples/ko_phrase.bas`: Korean phrasebook & omikuji (`?"MJ GKP 2259"` on kidspod.club)
+  - <img src="images/gochujam-samples.png" alt="GochuJam M5 Sample Screen Preview" width="640" />
 - **IchigoJam BASIC + MicJack + CardKB + Touch UI**:
   - Full IchigoJam BASIC compatibility (`PRINT`, `LIST`, `SAVE`/`LOAD`, `OUT`/`IN`/`ANA`/`PWM`/`LED`/`BEEP`/`PLAY`/`I2C`)
   - CardKB (I2C), Web Keyboard (`MJ APC` / `MJ SVR`), Touch Pads (`GJ PAD`), External SPI LCD (`MJ EXTLCD`), microSD (`MJ SDLOAD` / `MJ SDSAVE`), kidspod.club (`MJ GKP` / `MJ PKP`).

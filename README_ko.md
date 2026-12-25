@@ -21,6 +21,7 @@
 - **샘플 프로그램 (`samples/`)**:
   - `samples/ko_quiz.bas`: 일본어 가타카나 문제 · 한글 4지선다 퀴즈 (kidspod.club: `?"MJ GKP 2258"`)
   - `samples/ko_phrase.bas`: 한국어 회화 표현집 & 오늘의 운세 (kidspod.club: `?"MJ GKP 2259"`)
+  - <img src="images/gochujam-samples.png" alt="GochuJam M5 샘플 실행 화면" width="640" />
 - **IchigoJam BASIC + MicJack + CardKB + 터치 UI**:
   - IchigoJam BASIC 호환 명령어(`PRINT`, `LIST`, `SAVE`/`LOAD`, `OUT`/`IN`/`ANA`/`PWM`/`LED`/`BEEP`/`PLAY`/`I2C` 등) 전체 지원
   - CardKB (I2C), 웹 키보드(`MJ APC` / `MJ SVR`), 터치 패드(`GJ PAD`), 외장 SPI LCD(`MJ EXTLCD`), microSD(`MJ SDLOAD` / `MJ SDSAVE`), kidspod.club(`MJ GKP` / `MJ PKP`) 지원.
