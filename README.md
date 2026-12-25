@@ -1,8 +1,8 @@
-# GochuJam M5 (`고추Jam`)
+# GochuJam M5
 
 [English](README.md) | [日本語](README_ja.md) | [한국어](README_ko.md) | [Samples](Sample.md)
 
-**GochuJam M5 (`고추Jam`)** is a Hangul-capable IchigoJam BASIC compatible environment for M5Stack / ESP32 devices, built on the `IJM5Stack` LCD, touch, CardKB, and MicJack platform.
+**GochuJam M5** is a Hangul-capable IchigoJam BASIC compatible environment for M5Stack / ESP32 devices, built on the `IJM5Stack` LCD, touch, CardKB, and MicJack platform.
 
 ## Key Features
 - **16×16 Hangul Syllable Synthesis (`gj_hangul_font.h`)**:

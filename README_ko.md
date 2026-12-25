@@ -1,8 +1,8 @@
-# GochuJam M5 (`고추Jam`)
+# GochuJam M5
 
 [English](README.md) | [日本語](README_ja.md) | [한국어](README_ko.md) | [샘플 (Sample.md)](Sample.md)
 
-**GochuJam M5 (고추Jam)** 는 `IJM5Stack`의 LCD, 터치, CardKB, MicJack 플랫폼을 기반으로 한글 출력과 한글 입력(IME)을 지원하는 M5Stack / ESP32용 IchigoJam BASIC 호환 환경입니다.
+**GochuJam M5** 는 `IJM5Stack`의 LCD, 터치, CardKB, MicJack 플랫폼을 기반으로 한글 출력과 한글 입력(IME)을 지원하는 M5Stack / ESP32용 IchigoJam BASIC 호환 환경입니다.
 
 ## 주요 기능
 - **16×16 한글 음절 실시간 조합 (`gj_hangul_font.h`)**:

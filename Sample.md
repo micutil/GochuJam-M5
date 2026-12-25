@@ -1,4 +1,4 @@
-# GochuJam M5 (`고추Jam`) Sample Programs
+# GochuJam M5 Sample Programs
 
 [English README](README.md) | [日本語 README](README_ja.md) | [한국어 README](README_ko.md)
 
