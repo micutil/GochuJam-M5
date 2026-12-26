@@ -65,11 +65,21 @@ static const char* mj_reset_reason_str(esp_reset_reason_t r) {
 #endif
 
 extern "C" {
+  void ij_push_key(unsigned char ch);
+  void ij_push_key_web(unsigned char ch);
   void ij_push_key_raw(unsigned char ch);
+  static inline void mj_push_ime_key(unsigned char ch) { ij_push_key_web(ch); }
+  static inline void mj_push_web_str(const char* s) {
+    if (!s) return;
+    while (*s) {
+      mj_push_ime_key((unsigned char)*s++);
+    }
+  }
   #define ij_push_key ij_push_key_raw
   void ij_set_disp_rot(int rot);
   int ij_get_disp_rot(void);
   const uint8_t* ij_get_vram(void);
+  const uint16_t* ij_get_vram_w(void);
   int ij_get_screen_w(void);
   int ij_get_screen_h(void);
   int ij_get_cursor_x(void);
@@ -617,6 +627,7 @@ button.run{background:#059669;}
       <button class="run" onclick="sendStr('RUN\n')">RUN</button>
       <button onclick="sendStr('LIST\n')">LIST</button>
       <button onclick="sendStr('CLS\n')">CLS</button>
+      <button class="pri" onclick="sendKey(9)">TAB</button>
       <button class="esc" onclick="sendKey(27)">ESC</button>
       <button onclick="sendKey(8)">BS</button>
     </div>
@@ -740,41 +751,73 @@ async function ensureFont(){
 async function loadScr(){
   try{
     if(dotMode && await ensureFont()){
-      const r=await fetch('/frame.bin');
+      const r=await fetch('/frame.bin?t='+Date.now(),{cache:'no-store'});
       if(!r.ok)return;
       const b=new Uint8Array(await r.arrayBuffer());
       if(b.length<8)return;
       const sw=b[0],sh=b[1],cx=b[2],cy=b[3],flg=b[4],pcgS=b[5],pcgC=b[6];
-      const W=sw*8,H=sh*8;
+      const W=sw*16,H=sh*16;
       if(cvs.width!==W||cvs.height!==H){cvs.width=W;cvs.height=H;}
       const img=ctx.createImageData(W,H);
       const d=img.data;
       const inv=(flg&2)!==0;
       const blk=(flg&1)!==0 && (((Date.now()/400)|0)%2===0);
       const pcgOff=8+sw*sh;
+      const wOff=pcgOff+pcgC*8;
+      const wMap={};
+      if((flg&4)!==0 && b.length>=wOff+2){
+        const wCnt=b[wOff]|(b[wOff+1]<<8);
+        for(let i=0;i<wCnt && wOff+2+i*4+3<b.length;i++){
+          const p=wOff+2+i*4;
+          const idx=b[p]|(b[p+1]<<8);
+          const u16=b[p+2]|(b[p+3]<<8);
+          wMap[idx]=u16;
+        }
+      }
       for(let y=0;y<sh;y++){
         for(let x=0;x<sw;x++){
-          const ch=b[8+y*sw+x];
+          const idx=y*sw+x;
+          const ch=b[8+idx];
+          if(ch===0xFE && wMap[idx])continue;
           const cur=blk && x===cx && y===cy;
           const isPcg=(ch>=pcgS && (ch-pcgS)<pcgC);
           const gOff=isPcg?(pcgOff+(ch-pcgS)*8):(ch*8);
           const gSrc=isPcg?b:fontRom;
           for(let row=0;row<8;row++){
             const bits=gSrc[gOff+row];
-            const py=y*8+row;
+            const py=y*16+row*2;
             for(let col=0;col<8;col++){
               const on=(((bits&(0x80>>col))!==0) !== inv) !== cur;
-              const p=(py*W+x*8+col)*4;
               const v=on?255:0;
-              d[p]=v;d[p+1]=v;d[p+2]=v;d[p+3]=255;
+              const px=x*16+col*2;
+              for(let dy=0;dy<2;dy++){
+                for(let dx=0;dx<2;dx++){
+                  const p=((py+dy)*W+(px+dx))*4;
+                  d[p]=v;d[p+1]=v;d[p+2]=v;d[p+3]=255;
+                }
+              }
             }
           }
         }
       }
       ctx.putImageData(img,0,0);
+      ctx.font='bold 14px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      for(const k in wMap){
+        const idx=+k;
+        const x=idx%sw, y=(idx/sw)|0;
+        const cur=blk && x===cx && y===cy;
+        const fg=(inv!==cur)?'#000':'#fff';
+        const bg=(inv!==cur)?'#fff':'#000';
+        ctx.fillStyle=bg;
+        ctx.fillRect(x*16,y*16,16,16);
+        ctx.fillStyle=fg;
+        ctx.fillText(String.fromCharCode(wMap[idx]),x*16+8,y*16+8);
+      }
       return;
     }
-    const r=await fetch('/screen');
+    const r=await fetch('/screen?t='+Date.now(),{cache:'no-store'});
     if(r.ok){
       preEl.textContent=await r.text();
       preEl.scrollTop=preEl.scrollHeight;
@@ -825,10 +868,12 @@ static void mj_start_web_server(bool silent = false) {
         mj_reply_line(q.c_str());
         g_web_svr->send(200, "text/plain", "OK: " + q);
       } else {
+        g_web_svr->sendHeader("Cache-Control", "no-store, no-cache, must-revalidate");
         g_web_svr->send_P(200, "text/html", kWebKbdHtml);
       }
     });
     g_web_svr->on("/index.html", []() {
+      g_web_svr->sendHeader("Cache-Control", "no-store, no-cache, must-revalidate");
       g_web_svr->send_P(200, "text/html", kWebKbdHtml);
     });
     g_web_svr->on("/ijkbl.html", []() {
@@ -841,7 +886,7 @@ static void mj_start_web_server(bool silent = false) {
     g_web_svr->on("/cmd", []() {
       String t = g_web_svr->hasArg("t") ? g_web_svr->arg("t") : "";
       if (g_web_svr->hasArg("raw")) {
-        mj_reply_raw(t.c_str());
+        mj_push_web_str(t.c_str());
       } else {
         mj_reply_line(t.c_str());
       }
@@ -850,7 +895,7 @@ static void mj_start_web_server(bool silent = false) {
     g_web_svr->on("/key", []() {
       if (g_web_svr->hasArg("c")) {
         int code = g_web_svr->arg("c").toInt();
-        if (code >= 0 && code <= 255) ij_push_key((unsigned char)code);
+        if (code >= 0 && code <= 255) mj_push_ime_key((unsigned char)code);
       }
       g_web_svr->send(200, "text/plain", "OK");
     });
@@ -865,6 +910,7 @@ static void mj_start_web_server(bool silent = false) {
     });
     g_web_svr->on("/frame.bin", []() {
       const uint8_t* v = ij_get_vram();
+      const uint16_t* vw = ij_get_vram_w();
       int sw = ij_get_screen_w();
       int sh = ij_get_screen_h();
       if (!v || sw <= 0 || sw > 32 || sh <= 0 || sh > 24) {
@@ -873,13 +919,13 @@ static void mj_start_web_server(bool silent = false) {
       }
       int cx = ij_get_cursor_x();
       int cy = ij_get_cursor_y();
-      uint8_t flags = (ij_get_cursor_flg() ? 1 : 0) | (ij_get_screen_invert() ? 2 : 0);
+      uint8_t flags = (ij_get_cursor_flg() ? 1 : 0) | (ij_get_screen_invert() ? 2 : 0) | (vw ? 4 : 0);
       int pcg_start = ij_get_pcg_start();
       if (pcg_start < 0) pcg_start = 0;
       if (pcg_start > 256) pcg_start = 256;
       int pcg_cnt = 256 - pcg_start;
       if (pcg_cnt > 64) pcg_cnt = 64;
-      uint8_t buf[8 + 32 * 24 + 64 * 8];
+      static uint8_t buf[8 + 32 * 24 + 64 * 8 + 2 + 32 * 24 * 4];
       buf[0] = (uint8_t)sw;
       buf[1] = (uint8_t)sh;
       buf[2] = (cx >= 0 && cx < 255) ? (uint8_t)cx : 255;
@@ -896,11 +942,30 @@ static void mj_start_web_server(bool silent = false) {
       } else if (pcg_cnt > 0) {
         memset(&buf[8 + vram_bytes], 0, (size_t)(pcg_cnt * 8));
       }
+      size_t pos = (size_t)(8 + vram_bytes + pcg_cnt * 8);
+      if (vw) {
+        size_t cnt_pos = pos;
+        pos += 2;
+        uint16_t w_cnt = 0;
+        for (int i = 0; i < vram_bytes; i++) {
+          if (v[i] == 0xFE && vw[i] >= 0x100) {
+            buf[pos++] = (uint8_t)(i & 0xFF);
+            buf[pos++] = (uint8_t)((i >> 8) & 0xFF);
+            buf[pos++] = (uint8_t)(vw[i] & 0xFF);
+            buf[pos++] = (uint8_t)((vw[i] >> 8) & 0xFF);
+            w_cnt++;
+          }
+        }
+        buf[cnt_pos] = (uint8_t)(w_cnt & 0xFF);
+        buf[cnt_pos + 1] = (uint8_t)((w_cnt >> 8) & 0xFF);
+      }
+      g_web_svr->sendHeader("Cache-Control", "no-store");
       g_web_svr->sendHeader("Connection", "close");
-      g_web_svr->send_P(200, "application/octet-stream", (const char*)buf, (size_t)(8 + vram_bytes + pcg_cnt * 8));
+      g_web_svr->send_P(200, "application/octet-stream", (const char*)buf, pos);
     });
     g_web_svr->on("/screen", []() {
       const uint8_t* v = ij_get_vram();
+      const uint16_t* vw = ij_get_vram_w();
       int sw = ij_get_screen_w();
       int sh = ij_get_screen_h();
       if (!v || sw <= 0 || sw > 32 || sh <= 0 || sh > 24) {
@@ -908,11 +973,24 @@ static void mj_start_web_server(bool silent = false) {
         return;
       }
       String out;
-      out.reserve((sw + 1) * sh);
+      out.reserve((sw + 1) * sh * 2);
       for (int y = 0; y < sh; y++) {
         for (int x = 0; x < sw; x++) {
-          uint8_t ch = v[y * sw + x];
-          out += (ch >= 0x20 && ch <= 0x7E) ? (char)ch : ((ch == 0 || ch == ' ') ? ' ' : '.');
+          int idx = y * sw + x;
+          uint8_t ch = v[idx];
+          if (ch == 0xFE && vw && vw[idx] >= 0x100) {
+            uint16_t u16 = vw[idx];
+            if (u16 < 0x800) {
+              out += (char)(0xC0 | (u16 >> 6));
+              out += (char)(0x80 | (u16 & 0x3F));
+            } else {
+              out += (char)(0xE0 | (u16 >> 12));
+              out += (char)(0x80 | ((u16 >> 6) & 0x3F));
+              out += (char)(0x80 | (u16 & 0x3F));
+            }
+          } else {
+            out += (ch >= 0x20 && ch <= 0x7E) ? (char)ch : ((ch == 0 || ch == ' ') ? ' ' : '.');
+          }
         }
         out += '\n';
       }

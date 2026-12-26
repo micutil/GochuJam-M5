@@ -228,6 +228,18 @@ static int gj_ime_handle_2beol(unsigned char ch, int swap_case) {
       return 1;
     }
   }
+  // Fallback: keys without Shift variants (s,f,a,d,c,z,x,v,g,k,i,j,u,h,y,n,b,m,l)
+  if (ch >= 'A' && ch <= 'Z') {
+    char lc = (char)(ch - 'A' + 'a');
+    if (lc != 'r' && lc != 'e' && lc != 'q' && lc != 't' && lc != 'w' && lc != 'o' && lc != 'p') {
+      for (unsigned i = 0; i < sizeof(kTbl)/sizeof(kTbl[0]); i++) {
+        if (kTbl[i].k == lc) {
+          gj_ime_input_jamo(kTbl[i].is_v, kTbl[i].id);
+          return 1;
+        }
+      }
+    }
+  }
   return 0;
 }
 
@@ -351,13 +363,75 @@ static uint8_t gj_ime_get_mode(void) {
   return g_gj_ime_mode;
 }
 
-static void gj_ime_feed(unsigned char ch) {
+static uint8_t g_utf8_buf[3];
+static uint8_t g_utf8_len = 0;
+
+static void gj_ime_flush_utf8(void) {
+  for (uint8_t i = 0; i < g_utf8_len; i++) {
+    gj_ime_raw_push(g_utf8_buf[i]);
+  }
+  g_utf8_len = 0;
+}
+
+static int gj_ime_handle_utf8_hangul(uint16_t u16) {
+  static const uint16_t kChoCompat[19] = {
+    0x3131,0x3132,0x3134,0x3137,0x3138,0x3139,0x3141,0x3142,0x3143,
+    0x3145,0x3146,0x3147,0x3148,0x3149,0x314A,0x314B,0x314C,0x314D,0x314E
+  };
+  if (u16 >= 0x3131 && u16 <= 0x314E) {
+    for (int i = 0; i < 19; i++) {
+      if (kChoCompat[i] == u16) {
+        gj_ime_input_jamo(0, i);
+        return 1;
+      }
+    }
+    return 0;
+  }
+  if (u16 >= 0x314F && u16 <= 0x3163) {
+    gj_ime_input_jamo(1, (int)(u16 - 0x314F));
+    return 1;
+  }
+  if (u16 >= 0xAC00 && u16 <= 0xD7A3) {
+    uint16_t idx = (uint16_t)(u16 - 0xAC00);
+    gj_ime_commit();
+    g_ime_cho = (int8_t)(idx / (21 * 28));
+    g_ime_jung = (int8_t)((idx / 28) % 21);
+    g_ime_jong = (int8_t)(idx % 28);
+    gj_ime_push_utf16(u16);
+    g_ime_has_char = 1;
+    return 1;
+  }
+  return 0;
+}
+
+static void gj_ime_feed_ex(unsigned char ch, int web_std) {
+  if (web_std) {
+    if (g_utf8_len == 0 && ch >= 0xE0 && ch <= 0xEF) {
+      g_utf8_buf[0] = ch;
+      g_utf8_len = 1;
+      return;
+    }
+    if (g_utf8_len > 0) {
+      if ((ch & 0xC0) == 0x80) {
+        g_utf8_buf[g_utf8_len++] = ch;
+        if (g_utf8_len == 3) {
+          uint16_t u16 = (uint16_t)(((uint16_t)(g_utf8_buf[0] & 0x0F) << 12) |
+                                    ((uint16_t)(g_utf8_buf[1] & 0x3F) << 6) |
+                                    (uint16_t)(g_utf8_buf[2] & 0x3F));
+          g_utf8_len = 0;
+          if (gj_ime_handle_utf8_hangul(u16)) return;
+          gj_ime_commit();
+          gj_ime_push_utf16(u16);
+          return;
+        }
+        return;
+      }
+      gj_ime_flush_utf8();
+    }
+  }
+
   if (ch == 0x0B || ch == '\t') { // Ctrl+K or Tab toggles ASCII <-> preferred Hangul mode
     gj_ime_set_mode((g_gj_ime_mode == 0) ? g_gj_ime_pref : 0);
-    return;
-  }
-  if (g_gj_ime_mode == 0) {
-    gj_ime_raw_push(ch);
     return;
   }
   if (ch == '\b' || ch == 0x7F) {
@@ -365,13 +439,22 @@ static void gj_ime_feed(unsigned char ch) {
     gj_ime_raw_push(ch);
     return;
   }
+  if (g_gj_ime_mode == 0) {
+    gj_ime_commit();
+    gj_ime_raw_push(ch);
+    return;
+  }
   if (g_gj_ime_mode == 1 && gj_ime_handle_romaja(ch, 0)) return;
-  if (g_gj_ime_mode == 2 && gj_ime_handle_2beol(ch, 1)) return;
+  if (g_gj_ime_mode == 2 && gj_ime_handle_2beol(ch, web_std ? 0 : 1)) return;
   if (g_gj_ime_mode == 3 && gj_ime_handle_2beol(ch, 0)) return;
-  if (g_gj_ime_mode == 4 && gj_ime_handle_romaja(ch, 1)) return;
+  if (g_gj_ime_mode == 4 && gj_ime_handle_romaja(ch, web_std ? 0 : 1)) return;
 
   gj_ime_commit();
   gj_ime_raw_push(ch);
+}
+
+static void gj_ime_feed(unsigned char ch) {
+  gj_ime_feed_ex(ch, 0);
 }
 
 #endif // __GJ_HANGUL_IME_H__

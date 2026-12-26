@@ -28,6 +28,10 @@ void ij_push_key(unsigned char ch) {
   gj_ime_feed(ch);
 }
 
+void ij_push_key_web(unsigned char ch) {
+  gj_ime_feed_ex(ch, 1);
+}
+
 struct keyflg_def key_flg;
 
 void key_init(void) {
